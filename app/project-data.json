@@ -1,0 +1,46 @@
+{
+  "projects": [
+    {
+      "name": "Northstar Onboarding",
+      "owner": "Mina Patel",
+      "status": "In Progress",
+      "recentActivity": "New user walkthrough approved for engineering handoff.",
+      "priority": "High"
+    },
+    {
+      "name": "Atlas Reporting",
+      "owner": "Jon Bell",
+      "status": "At Risk",
+      "recentActivity": "Data-source review moved to Thursday after an API discrepancy.",
+      "priority": "High"
+    },
+    {
+      "name": "Cedar Mobile Refresh",
+      "owner": "Lena Ortiz",
+      "status": "Planning",
+      "recentActivity": "Research brief synthesized into three experience principles.",
+      "priority": "Medium"
+    },
+    {
+      "name": "Harbor Design System",
+      "owner": "Samir Khan",
+      "status": "In Progress",
+      "recentActivity": "Form patterns documented and ready for accessibility review.",
+      "priority": "Medium"
+    },
+    {
+      "name": "Beacon Billing Cleanup",
+      "owner": "Rory Chen",
+      "status": "Complete",
+      "recentActivity": "Release notes published and monitoring shows stable invoices.",
+      "priority": "Low"
+    },
+    {
+      "name": "Meadow Content Migration",
+      "owner": "Avery Brooks",
+      "status": "Planning",
+      "recentActivity": "Editorial inventory is complete; migration sequence is next.",
+      "priority": "Low"
+    }
+  ]
+}

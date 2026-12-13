@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Pulse</title>
+  <meta name="description" content="A concise view of project progress, activity, and priority.">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    document.documentElement.classList.add("js");
+  </script>
+</head>
+<body>
+  <main class="dashboard">
+    <header class="dashboard-header">
+      <div class="brand-lockup">
+        <span class="pulse-mark" aria-hidden="true"><span></span></span>
+        <p class="eyebrow">Portfolio overview</p>
+      </div>
+      <h1>Project Pulse</h1>
+      <p class="intro">A clear, current view of the work moving your team forward.</p>
+    </header>
+
+    <section class="project-section" aria-labelledby="projects-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Team focus</p>
+          <h2 id="projects-heading">Active projects</h2>
+        </div>
+        <p class="section-note">Updated from the latest team check-ins</p>
+      </div>
+
+      <div id="project-status" class="state-message is-loading" role="status" aria-live="polite">
+        Loading project updates…
+      </div>
+      <div id="project-grid" class="project-grid" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <template id="project-card-template">
+    <article class="project-card">
+      <div class="card-topline">
+        <span class="status-badge" data-status-label></span>
+        <span class="priority-badge" data-priority-label></span>
+      </div>
+      <h3 data-name></h3>
+      <p class="owner" data-owner></p>
+      <dl class="project-details">
+        <div>
+          <dt>Recent activity</dt>
+          <dd data-activity></dd>
+        </div>
+        <div>
+          <dt>Priority</dt>
+          <dd data-priority></dd>
+        </div>
+      </dl>
+    </article>
+  </template>
+
+  <script>
+    const projectGrid = document.querySelector("#project-grid");
+    const projectStatus = document.querySelector("#project-status");
+    const cardTemplate = document.querySelector("#project-card-template");
+    const requiredFields = ["name", "owner", "status", "recentActivity", "priority"];
+
+    function showState(message, stateClass) {
+      projectStatus.textContent = message;
+      projectStatus.className = "state-message " + stateClass;
+      projectStatus.hidden = false;
+    }
+
+    function renderProjects(projects) {
+      projectGrid.replaceChildren();
+      if (!projects.length) {
+        showState("No projects are available yet. Check back after the next team update.", "is-empty");
+        return;
+      }
+
+      const fragment = document.createDocumentFragment();
+      projects.forEach((project) => {
+        const card = cardTemplate.content.cloneNode(true);
+        const values = requiredFields.map((field) => String(project[field] ?? "").trim());
+        if (values.some((value) => !value)) {
+          throw new Error("A project is missing a required field.");
+        }
+        card.querySelector("[data-name]").textContent = project.name;
+        card.querySelector("[data-owner]").textContent = "Owner: " + project.owner;
+        card.querySelector("[data-activity]").textContent = project.recentActivity;
+        card.querySelector("[data-priority]").textContent = project.priority;
+        const statusBadge = card.querySelector("[data-status-label]");
+        statusBadge.textContent = "Status: " + project.status;
+        statusBadge.dataset.status = project.status.toLowerCase().replace(/\s+/g, "-");
+        const priorityBadge = card.querySelector("[data-priority-label]");
+        priorityBadge.textContent = "Priority: " + project.priority;
+        priorityBadge.dataset.priority = project.priority.toLowerCase();
+        fragment.appendChild(card);
+      });
+      projectGrid.appendChild(fragment);
+      projectStatus.hidden = true;
+    }
+
+    fetch("project-data.json")
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Project data could not be loaded.");
+        }
+        return response.json();
+      })
+      .then((data) => {
+        if (!data || !Array.isArray(data.projects)) {
+          throw new Error("Project data has an invalid format.");
+        }
+        renderProjects(data.projects);
+      })
+      .catch(() => {
+        projectGrid.replaceChildren();
+        showState("Project updates are unavailable right now. Please try again later.", "is-error");
+      });
+  </script>
+</body>
+</html>
